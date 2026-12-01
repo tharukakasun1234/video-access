@@ -944,6 +944,15 @@ async function adsetsPost(path,body){
  return res.json();
 }
 
+/* Replace the ads of EVERY already-created short link with this set (views are kept) */
+async function applySetToAll(s){
+ if(!confirm('Change the ads of ALL your existing links to "'+s.name+'" ('+s.ads.length+' ad'+(s.ads.length>1?'s':'')+')?\n\nThe video links and the view counts stay the same. Only the ad steps change.'))return;
+ try{
+  const d=await adsetsPost("/api/relink",{ads:s.ads});
+  alert("Done! "+d.changed+" link"+(d.changed===1?"":"s")+" now use "+s.ads.length+" ad"+(s.ads.length>1?"s":"")+".");
+ }catch(e){alert(e.message||"Could not change the links.")}
+}
+
 function currentSet(){
  const v=setSelect.value;
  return adSets.find(s=>s.id===v)||null;
@@ -1088,6 +1097,7 @@ function makeSetRow(s){
   act.appendChild(b);
  };
  if(!s.is_default)mk("Make default","",()=>setDefaultSet(s.id));
+ mk("Use on all links","",()=>applySetToAll(s));
  mk("Edit","",()=>editSet(s));
  mk("Delete","danger",()=>deleteSet(s));
 
