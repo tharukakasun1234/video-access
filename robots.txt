@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://xora18.site/sitemap.xml
