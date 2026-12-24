@@ -444,15 +444,6 @@ textarea.input{height:auto;min-height:84px;padding:11px 14px;resize:vertical;lin
   <div class="hist-list" id="histList"></div>
   <div class="drawer-foot">
    <button class="mini-btn" onclick="renderHistory()">↻ Refresh</button>
-   <div class="import-box">
-    <button class="mini-btn solid" id="importToggle" type="button" onclick="toggleImport()">Import my old links</button>
-    <div class="hidden" id="importForm">
-     <p class="note" style="margin-top:8px">Links made before accounts existed are moved into this account. Enter your Admin key (the CREATE_KEY secret of your Worker) once.</p>
-     <input class="input" id="importKey" type="password" autocomplete="off" placeholder="Admin key">
-     <button class="mini-btn solid" type="button" onclick="runImport()">Import now</button>
-    </div>
-    <div class="form-msg" id="importMsg"></div>
-   </div>
   </div>
  </div>
 </aside>
@@ -693,7 +684,6 @@ function fallbackCopy(field){
 
 /* ---------- My Links (every link, loaded from the server) ---------- */
 const HIST_KEY="my_links_v1";   // small local backup, only used if the server can't be reached
-const OLD_KEY_STORE="admin_key";   // the admin key older versions of this page saved on the device (only used to pre-fill "Import")
 
 /* ---------- Accounts (email + password) ---------- */
 let authToken="",authEmail="";
@@ -989,7 +979,7 @@ async function renderHistory(){
 
  updateHistBadge(data.links.length);
  if(!data.links.length){
-  showMsg(list,"No links yet.<br>Links you create while signed in will appear here.<br><br>Made links before? Tap <b>Import my old links</b> below.");
+  showMsg(list,"No links yet.<br>Links you create while signed in will appear here.");
   return;
  }
  data.links.forEach(s=>{
@@ -1019,44 +1009,6 @@ function closeHistory(){
  d.setAttribute("aria-hidden","true");
 }
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeHistory()});
-
-/* Move the links and ad sets made before accounts existed into this account */
-function toggleImport(){
- const f=document.getElementById("importForm");
- f.classList.toggle("hidden");
- document.getElementById("importMsg").textContent="";
- if(!f.classList.contains("hidden")){
-  const k=document.getElementById("importKey");
-  try{if(!k.value)k.value=localStorage.getItem(OLD_KEY_STORE)||""}catch(e){}
-  k.focus();
- }
-}
-async function runImport(){
- const key=document.getElementById("importKey").value.trim();
- const msg=document.getElementById("importMsg");
- if(!key){msg.textContent="Enter your Admin key first.";return}
- msg.textContent="Importing...";
- try{
-  const res=await fetch(API_URL+"/api/claim",{method:"POST",headers:authHeaders({"X-Admin-Key":key})});
-  if(res.status===401){sessionExpired(openHistory);return}
-  if(res.status===403){
-   let d={};try{d=await res.json()}catch(e){}
-   msg.textContent=d.error==="admin key not set"
-    ?"Add a CREATE_KEY secret to your Worker first (Settings → Variables and Secrets)."
-    :"Wrong admin key.";
-   return;
-  }
-  if(!res.ok)throw new Error("claim failed");
-  const d=await res.json();
-  msg.textContent="Done! "+d.links+" link"+(d.links===1?"":"s")+" and "+d.sets+" ad set"+(d.sets===1?"":"s")+" added to your account.";
-  document.getElementById("importKey").value="";
-  document.getElementById("importForm").classList.add("hidden");
-  renderHistory();
-  loadAdSets();
- }catch(e){
-  msg.textContent="Could not import. Please try again.";
- }
-}
 
 /* ---------- Saved Ads (save your ad links once, then only type the video link) ---------- */
 let adSets=[];                 // [{id,name,ads:[...],is_default}]
