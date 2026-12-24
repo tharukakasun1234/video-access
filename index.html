@@ -329,6 +329,41 @@ textarea.input{height:auto;min-height:84px;padding:11px 14px;resize:vertical;lin
 @media(prefers-reduced-motion:reduce){
  *{animation:none!important;transition:none!important}
 }
+
+/* ---------- Compact layout (keeps both bands on screen on a phone) ---------- */
+body{padding:16px 14px 18px}
+body.gen{padding-top:96px}
+.band{height:30px}
+.band-track{font-size:13px}
+.band.top{margin:0 0 16px}
+.band.bottom{margin:20px 0 0}
+.card{padding:16px 16px 14px}
+.nb-star{width:64px;height:64px;top:-26px}
+.head{display:flex;align-items:center;gap:14px;margin:0 0 10px}
+.logo{width:50px;height:50px;flex:none;border-width:3px;box-shadow:3px 3px 0 var(--ink)}
+.logo svg{width:22px;height:22px}
+h1{font-size:27px;margin:0}
+.subtitle{font-size:12px;margin:0 0 10px}
+.unlock-count{margin:0 auto 12px;padding:5px 12px;box-shadow:3px 3px 0 var(--ink)}
+.count-number{font-size:14px}
+.step{margin:9px 0;padding:8px 10px}
+.step-row{gap:10px}
+.badge{width:32px;height:32px;font-size:14px}
+.step-title{font-size:14px}
+.step-title small{font-size:11px;margin-top:1px}
+.progress{height:10px;margin-top:5px}
+.step .ad-btn{padding:7px 10px;min-width:76px}
+.final{margin-top:14px}
+.final .btn{min-height:52px;font-size:18px}
+.status{margin-top:12px;padding:8px 10px;font-size:11px}
+.footer{margin-top:10px}
+#generator .btn{margin:8px 0}
+.input{height:44px;margin:6px 0}
+@media(max-height:720px){
+ body{padding-top:12px;padding-bottom:14px}
+ .card{padding:14px 14px 12px}
+ .step{margin:7px 0}
+}
 </style>
 </head>
 
@@ -340,10 +375,12 @@ textarea.input{height:auto;min-height:84px;padding:11px 14px;resize:vertical;lin
 <div class="nb-star" aria-hidden="true"><svg viewBox="0 0 100 100"><polygon points="50,2 61,20 82,14 80,35 98,46 80,57 82,78 61,72 50,92 39,72 18,78 20,57 2,46 20,35 18,14 39,20" fill="#ff4fa3" stroke="#000" stroke-width="4" stroke-linejoin="round"/></svg></div>
 <div class="content">
 
+ <div class="head">
  <div class="logo">
   <svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.8" stroke-linecap="square"><rect x="5" y="11" width="14" height="9"/><path d="M8 11V8a4 4 0 0 1 7.6-1.7"/></svg>
  </div>
- <h1><span class="mark">Unlock</span><br>access</h1>
+  <h1><span class="mark">Unlock</span><br>access</h1>
+ </div>
  <p class="subtitle" id="subtitle">Finish the steps below, then press unlock.</p>
 
  <section id="generator" class="hidden">
@@ -1365,7 +1402,7 @@ function buildSteps(){
   el.id="step"+n;
   el.innerHTML=
    '<div class="step-row"><div class="badge"><span class="num">'+n+'</span>'+check+'</div>'+
-   '<div class="step-main"><div class="step-title">Step '+n+'<small>Open the ad, stay 5 seconds</small></div>'+
+   '<div class="step-main"><div class="step-title">Step '+n+'<small>Stay 5 seconds</small></div>'+
    '<div class="countdown" id="countdown'+n+'"></div>'+
    '<div class="progress"><span id="progress'+n+'"></span></div></div>'+
    '<button class="btn ad-btn" id="adButton'+n+'" disabled><span>Open ad</span></button></div>';
