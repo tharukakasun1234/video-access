@@ -45,24 +45,24 @@
  --head:"Space Grotesk","Arial Black","Segoe UI",Arial,sans-serif;
  --body:"Space Mono","SFMono-Regular",Menlo,Consolas,"Courier New",monospace;
 }
-html{-webkit-text-size-adjust:100%}
+html{-webkit-text-size-adjust:100%;overflow-x:hidden;overflow-x:clip;max-width:100%}
 body{
  margin:0;min-height:100vh;min-height:100dvh;
- display:flex;align-items:center;justify-content:center;
- padding:64px 14px 58px;overflow-x:hidden;color:var(--ink);
+ display:flex;flex-direction:column;align-items:center;justify-content:center;
+ padding:30px 14px 34px;overflow-x:hidden;color:var(--ink);
  font-family:var(--body);font-size:13px;
  background:var(--yellow);
 }
 body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.13;
  background-image:radial-gradient(#000 1.4px,transparent 1.6px);background-size:18px 18px;animation:dots 6s linear infinite}
-body.gen{padding-top:104px}
+body.gen{padding-top:100px}
 @keyframes dots{to{background-position:18px 18px}}
 
 /* ---------- Moving bands ---------- */
-.band{position:fixed;left:-10px;right:-10px;height:38px;z-index:1;overflow:hidden;pointer-events:none;
+.band{position:relative;flex:none;width:112vw;max-width:none;height:38px;z-index:1;overflow:hidden;pointer-events:none;
  background:var(--ink);color:var(--yellow);border-block:3px solid var(--ink);display:flex;align-items:center}
-.band.top{top:62px;transform:rotate(-3deg)}
-.band.bottom{bottom:62px;transform:rotate(2.5deg);background:var(--pink);color:var(--ink)}
+.band.top{transform:rotate(-3deg);margin:0 0 26px}
+.band.bottom{transform:rotate(2.5deg);margin:30px 0 0;background:var(--pink);color:var(--ink)}
 .band-track{display:flex;flex:none;gap:28px;white-space:nowrap;font-family:var(--body);font-weight:700;font-size:15px;letter-spacing:2px;animation:marquee 14s linear infinite}
 .band.bottom .band-track{animation-direction:reverse;animation-duration:18s}
 .band-track span{display:block}
@@ -76,7 +76,7 @@ body.gen{padding-top:104px}
 .card{padding:24px 20px 20px;animation:cardIn .7s cubic-bezier(.2,1.6,.4,1) both}
 @keyframes cardIn{from{opacity:0;transform:translate(-10px,-14px) rotate(-3deg) scale(.92)}}
 .content{position:relative;text-align:left}
-.nb-star{position:absolute;right:-22px;top:-30px;width:78px;height:78px;pointer-events:none;z-index:3;animation:spin 9s linear infinite}
+.nb-star{position:absolute;right:-8px;top:-30px;width:78px;height:78px;pointer-events:none;z-index:3;animation:spin 9s linear infinite}
 .nb-star svg{width:100%;height:100%;display:block}
 
 /* ---------- Header ---------- */
@@ -317,7 +317,7 @@ textarea.input{height:auto;min-height:84px;padding:11px 14px;resize:vertical;lin
 @keyframes popIn{from{opacity:0;transform:scale(.85) translateY(10px)}}
 
 @media(max-height:720px){
- body{padding-top:56px;padding-bottom:50px}
+ body{padding-top:20px;padding-bottom:24px}
  .card{padding:18px 16px 12px}
  .logo{width:50px;height:50px;margin-bottom:8px}
  h1{font-size:25px}
@@ -334,7 +334,6 @@ textarea.input{height:auto;min-height:84px;padding:11px 14px;resize:vertical;lin
 
 <body class="guest">
 <div class="band top" aria-hidden="true"><div class="band-track"><span>UNLOCK ✦ OPEN ✦ ENJOY ✦ UNLOCK ✦ OPEN ✦ ENJOY ✦ UNLOCK ✦ OPEN ✦ ENJOY ✦ UNLOCK ✦ OPEN ✦ ENJOY ✦</span><span>UNLOCK ✦ OPEN ✦ ENJOY ✦ UNLOCK ✦ OPEN ✦ ENJOY ✦ UNLOCK ✦ OPEN ✦ ENJOY ✦ UNLOCK ✦ OPEN ✦ ENJOY ✦</span></div></div>
-<div class="band bottom" aria-hidden="true"><div class="band-track"><span>FAST ✦ SIMPLE ✦ FREE ✦ FAST ✦ SIMPLE ✦ FREE ✦ FAST ✦ SIMPLE ✦ FREE ✦ FAST ✦ SIMPLE ✦ FREE ✦</span><span>FAST ✦ SIMPLE ✦ FREE ✦ FAST ✦ SIMPLE ✦ FREE ✦ FAST ✦ SIMPLE ✦ FREE ✦ FAST ✦ SIMPLE ✦ FREE ✦</span></div></div>
 
 <div class="wrapper">
 <div class="nb-card card">
@@ -431,6 +430,8 @@ textarea.input{height:auto;min-height:84px;padding:11px 14px;resize:vertical;lin
 </div>
 </div>
 </div>
+
+<div class="band bottom" aria-hidden="true"><div class="band-track"><span>FAST ✦ SIMPLE ✦ FREE ✦ FAST ✦ SIMPLE ✦ FREE ✦ FAST ✦ SIMPLE ✦ FREE ✦ FAST ✦ SIMPLE ✦ FREE ✦</span><span>FAST ✦ SIMPLE ✦ FREE ✦ FAST ✦ SIMPLE ✦ FREE ✦ FAST ✦ SIMPLE ✦ FREE ✦ FAST ✦ SIMPLE ✦ FREE ✦</span></div></div>
 
 <!-- My Links side panel -->
 <button class="btn hist-fab hidden" id="histFab" onclick="openHistory()"><span class="fab-lock">🔒</span><span>My Links</span><b id="histN">0</b></button>
