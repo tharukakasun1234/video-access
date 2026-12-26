@@ -1435,6 +1435,11 @@ let awayStart=0;     // when the user left this page (0 = still here)
 let leftEver=false;  // did we ever detect the user leaving?
 let counted=false;   // unlock already counted for this link
 let ticker=null;
+/* server-side unlock session (short links only): the Worker checks that every ad step really took time */
+let sessToken="";
+let sessionP=null;
+let legacyServer=false;   // an older Worker without sessions: keep the old behaviour
+let stepChain=Promise.resolve();
 
 (function loadState(){
  try{
@@ -1456,11 +1461,12 @@ let ticker=null;
   awayStart=s.awayStart||0;
   leftEver=!!s.leftEver;
   counted=!!s.counted;
+  sessToken=typeof s.sess==="string"?s.sess:"";
  }catch(e){}
 })();
 
 function save(){
- const data=JSON.stringify({step,active,openedAt,awayStart,leftEver,counted,savedAt:Date.now()});
+ const data=JSON.stringify({step,active,openedAt,awayStart,leftEver,counted,sess:sessToken,savedAt:Date.now()});
  // Saved only while an ad is open; cleared as soon as the step is finished.
  try{
   if(active)sessionStorage.setItem(storageKey,data);
@@ -1551,6 +1557,7 @@ function openAd(number){
  save();
  paint();
  runCountdown(number);
+ srvStep("start",number);
 
  let opened=null;
  try{opened=window.open(url,"_blank")}catch(e){}
@@ -1564,6 +1571,41 @@ function openAd(number){
    }
   },700);
  }
+}
+
+function ensureSession(){
+ if(!linkId||legacyServer||sessToken)return Promise.resolve();
+ if(sessionP)return sessionP;
+ sessionP=fetch(API_URL+"/api/session",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:linkId})})
+  .then(r=>{if(!r.ok)throw new Error("session");return r.json()})
+  .then(d=>{if(d&&d.token){sessToken=d.token;if(active)save()}})
+  .catch(()=>{})
+  .then(()=>{sessionP=null});
+ return sessionP;
+}
+
+function srvStep(action,n){
+ if(!linkId||legacyServer)return;
+ stepChain=stepChain
+  .then(()=>ensureSession())
+  .then(()=>{
+   if(!sessToken)return;
+   return fetch(API_URL+"/api/step",{method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({id:linkId,token:sessToken,n:n,action:action}),keepalive:true}).catch(()=>{});
+  })
+  .catch(()=>{});
+}
+
+function restartFlow(){
+ step=0;active=false;openedAt=0;awayStart=0;leftEver=false;
+ sessToken="";sessionP=null;
+ clearInterval(ticker);
+ save();
+ buildSteps();
+ paint();
+ resetUnlockButton();
+ setStatus("Please complete the steps again, then press Unlock now.");
+ ensureSession();
 }
 
 function runCountdown(number){
@@ -1605,6 +1647,7 @@ function completeStep(){
  awayStart=0;
  leftEver=false;
  step++;
+ srvStep("done",step);
  save();
  paint();
  if(step===ads.length){
@@ -1700,12 +1743,14 @@ async function openVideo(){
   if(linkId){
    // Short link: the target URL is only handed out by the server at this moment
    if(!video){
+    await stepChain;      // the server must have heard about every finished step first
     const res=await fetch(API_URL+"/api/unlock",{
      method:"POST",
      headers:{"Content-Type":"application/json"},
-     body:JSON.stringify({id:linkId}),
+     body:JSON.stringify({id:linkId,token:sessToken}),
      keepalive:true
     });
+    if(res.status===403&&!legacyServer){used=false;restartFlow();return}
     if(!res.ok)throw new Error("unlock failed");
     const data=await res.json();
     if(data.count!==undefined)countDisplay.textContent=Number(data.count||0).toLocaleString();
@@ -1803,9 +1848,11 @@ function begin(){
  if(step>ads.length)step=ads.length;
  if(active&&step>=ads.length)active=false;
 
+ if(linkId&&!legacyServer&&active&&!sessToken){active=false;step=0;save()}   // old saved state without a session
  buildSteps();
  paint();
  getUnlockCount();
+ ensureSession();
  loadPageAds();
 
  if(active){
@@ -1827,6 +1874,7 @@ if(linkId){
    const list=Array.isArray(d.ads)&&d.ads.length?d.ads:[d.ad1,d.ad2];
    ads=list.filter(Boolean);
    if(!ads.length)throw new Error("no ads");
+   legacyServer=!d.sessions;
    applyKind(d.kind);
    begin();
   })
